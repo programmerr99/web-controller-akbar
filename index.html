@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+  <title>Controller Mobile Robot — Praktikum MQTT</title>
+  <meta name="description" content="Halaman controller mobile robot via MQTT broker, bahan praktikum deploy web + IoT." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="sky" aria-hidden="true"><i class="moon"></i><i class="snow"></i><i class="snow s2"></i><i class="hill"></i><i class="tree t1"></i><i class="tree t2"></i><i class="tree t3"></i><i class="tree t4"></i></div>
+  <div class="lights" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
+  <header class="topbar">
+    <h1>🎄 Robot Natal Controller 🛷</h1>
+    <p>Praktikum: Deploy Web Controller + Koneksi Broker MQTT ke Device IoT</p>
+    <div class="status-row">
+        <span id="connBadge" class="badge badge-off">● Terputus</span>
+        <span id="deviceBadge" class="badge badge-neutral">Device: —</span>
+      </div>
+  </header>
+  <main class="container">
+    <section class="panel" id="controlPanel">
+      <h2>🌟 Kemudi Bintang</h2>
+
+      <div class="speed-row">
+        <label for="speedRange">Kecepatan PWM: <output id="speedValue">150</output> / 255</label>
+        <input type="range" id="speedRange" min="0" max="255" value="150" />
+      </div>
+
+      <div class="dpad" id="dpad">
+        <button class="dpad-btn dpad-up" data-dir="F" aria-label="Maju">▲<span>Maju</span></button>
+        <button class="dpad-btn dpad-left" data-dir="L" aria-label="Kiri">◀<span>Kiri</span></button>
+        <button class="dpad-btn dpad-stop" data-dir="S" aria-label="Stop">■<span>Stop</span></button>
+        <button class="dpad-btn dpad-right" data-dir="R" aria-label="Kanan">▶<span>Kanan</span></button>
+        <button class="dpad-btn dpad-down" data-dir="B" aria-label="Mundur">▼<span>Mundur</span></button>
+      </div>
+
+      <p class="hint">
+        Tekan &amp; tahan tombol arah untuk bergerak, lepas untuk berhenti otomatis
+        (meniru watchdog <code>CMD_TIMEOUT_MS</code> pada firmware ESP32). Bisa juga
+        pakai tombol panah keyboard + Spasi (berhenti) setelah halaman ini di-klik.
+      </p>
+    </section>
+
+    <section class="panel" id="connectionPanel">
+      <h2>🎁 Koneksi ke Broker MQTT</h2>
+      <p class="muted">
+        Isi data broker MQTT milikmu sendiri (dibuat lewat EMQX Cloud, lihat modul
+        "Deploy Halaman Web Controller ke Server &amp; Menghubungkan MQTT Broker ke
+        IoT Device"). Data ini TIDAK dikirim ke mana pun selain langsung ke broker —
+        tidak ada server perantara pada halaman ini.
+      </p>
+
+      <form id="connectForm" autocomplete="off">
+        <div class="field">
+          <label for="brokerHost">Host Broker</label>
+          <input
+            type="text"
+            id="brokerHost"
+            placeholder="contoh: xxxxxxxx.ala.ap-southeast-1.emqxsl.com"
+            required
+          />
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="brokerPort">Port WebSocket (WSS)</label>
+            <input type="text" id="brokerPort" placeholder="8084" value="8084" required />
+          </div>
+          <div class="field">
+            <label for="deviceId">Device ID</label>
+            <input type="text" id="deviceId" placeholder="contoh: mr-xxxxxxxxxx" required />
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="mqttUsername">Username</label>
+            <input type="text" id="mqttUsername" placeholder="username broker" required />
+          </div>
+          <div class="field">
+            <label for="mqttPassword">Password</label>
+            <input type="password" id="mqttPassword" placeholder="password broker" required />
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="rememberMe" />
+          Ingat data ini di browser ini (localStorage) — jangan dicentang di komputer bersama/lab umum.
+        </label>
+
+        <div class="button-row">
+          <button type="submit" id="connectBtn" class="primary star">Hubung</button>
+          <button type="button" id="disconnectBtn" class="secondary star" disabled>Putus</button>
+        </div>
+      </form>
+
+      
+    </section>
+
+    <section class="panel" id="logPanel">
+      <h2>📜 Surat dari Kutub (Log)</h2>
+      <div id="logBox" class="log-box" aria-live="polite"></div>
+      <button type="button" id="clearLogBtn" class="secondary star small">Hapus</button>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>
+      Bahan praktikum — Mata Kuliah Pengantar Robotika. Protokol topic:
+      <code>mf/&lt;deviceId&gt;/cmd</code> (perintah) &amp;
+      <code>mf/&lt;deviceId&gt;/status</code> (balasan/status online-offline).
+    </p>
+  </footer>
+
+  <script src="https://unpkg.com/mqtt@5/dist/mqtt.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
